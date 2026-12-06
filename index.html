@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LINEKO Vendeur</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b7a4b"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{box-sizing:border-box;--bg:#f4f6f2;--cd:#fff;--tx:#17201a;--mu:#68736b;--pr:#0b7a4b;--pt:#fff;--bd:#dfe4dd;--rd:#c0392b;--am:#b7791f;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101411;--cd:#1a201c;--tx:#eef2ee;--mu:#9aa69d;--pr:#2fbf80;--pt:#07130d;--bd:#2a332d;--rd:#ef7a6c;--am:#e0b04a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101411;--cd:#1a201c;--tx:#eef2ee;--mu:#9aa69d;--pr:#2fbf80;--pt:#07130d;--bd:#2a332d;--rd:#ef7a6c;--am:#e0b04a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+header{padding:12px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+header small{color:var(--mu);font-weight:400}
+main{flex:1;overflow-y:auto;padding:0 12px 12px}
+nav{display:flex;border-top:1px solid var(--bd);background:var(--cd)}
+nav button{flex:1;padding:12px 4px;border:0;background:none;color:var(--mu);font-size:13px}
+nav button.on{color:var(--pr);font-weight:700}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.p{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:left;color:var(--tx);font-size:15px}
+.p small{display:block;color:var(--mu)}
+.btn{border:0;border-radius:10px;padding:12px;background:var(--pr);color:var(--pt);font-weight:600;font-size:15px}
+.btn.s{background:var(--bd);color:var(--tx)}
+.btn.r{background:var(--rd);color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
+.row+.row{border-top:1px solid var(--bd)}
+.mu{color:var(--mu);font-size:13px}
+.big{font-size:26px;font-weight:700}
+.rd{color:var(--rd)}.am{color:var(--am)}
+.acts{display:flex;gap:8px;margin-top:8px}.acts .btn{flex:1}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:16px;margin:4px 0 8px}
+.q button{width:32px;height:32px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:18px}
+#lc{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;flex-direction:column;justify-content:center;padding:24px;overflow:auto}
+#tt{position:fixed;left:12px;right:12px;bottom:90px;background:#222;color:#fff;padding:12px;border-radius:10px;z-index:60;display:none;text-align:center}
+#lk{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column;justify-content:center;padding:24px}
+#sh{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;z-index:20}
+#sh>div{background:var(--cd);width:100%;border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));max-height:90%;overflow:auto}
+</style></head><body>
+<header><span>LINEKO <small>Vendeur PRO</small></span><small id="dt" onclick="pickSeller()" style="cursor:pointer"></small><button onclick="LBK.open()" style="border:0;background:none;font-size:20px" aria-label="Sauvegarde">💾</button></header>
+<main id="v"></main>
+<nav id="nv"></nav>
+<div id="sh"><div id="shc"></div></div>
+<div id="lk"></div>
+<div id="lc"></div><div id="tt"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="backup.js"></script>
+<script>
+var S={cur:'CDF',products:[],clients:[],sales:[],pay:[],pin:'',sellers:[],seller:'',shop:'',wa:''},cart={},tab='caisse';
+try{var raw=localStorage.getItem('lineko');if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
+function save(){try{localStorage.setItem('lineko',JSON.stringify(S));}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(n){return Math.round(n).toLocaleString('fr-FR')+' '+S.cur}
+function $(i){return document.getElementById(i)}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function uid(){return Date.now()+Math.floor(Math.random()*999)}
+function sheet(title,fields,ok,label){
+  var h='<h3 style="margin:0 0 8px">'+title+'</h3>';
+  fields.forEach(function(f,i){
+    h+='<label class="mu">'+f.l+'</label>';
+    if(f.t==='select')h+='<select id="f'+i+'">'+f.o.map(function(o){return'<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>'}).join('')+'</select>';
+    else if(f.t==='area')h+='<textarea id="f'+i+'" rows="5">'+esc(f.v||'')+'</textarea>';
+    else h+='<input id="f'+i+'" type="'+(f.t||'text')+'" inputmode="'+(f.t==='number'?'decimal':'text')+'" value="'+esc(f.v==null?'':f.v)+'">';
+  });
+  h+='<div class="acts"><button class="btn s" id="no">Annuler</button><button class="btn" id="go">'+(label||'Valider')+'</button></div>';
+  $('shc').innerHTML=h;$('sh').style.display='flex';
+  $('no').onclick=close;
+  $('go').onclick=function(){var v=fields.map(function(f,i){return $('f'+i).value});if(ok(v)!==false)close()};
+}
+function close(){$('sh').style.display='none'}
+function render(){lic();
+  var t=[['caisse','Caisse'],['stock','Stock'],['dettes','Dettes'],['bilan','Bilan'],['cat','Catalogue']];
+  $('nv').innerHTML=t.map(function(x){return'<button class="'+(tab===x[0]?'on':'')+'" onclick="tab=\''+x[0]+'\';q=\'\';render()">'+x[1]+'</button>'}).join('');
+  $('dt').textContent=(S.seller?'👤 '+S.seller:'👤 Vendeur')+' ▾';
+  $('v').innerHTML=LBK.banner()+({caisse:vCaisse,stock:vStock,dettes:vDettes,bilan:vBilan,cat:vCat})[tab]();
+}
+/* CAISSE */
+function cartTotal(){return S.products.reduce(function(s,p){return s+(cart[p.id]||0)*p.price},0)}
+function vCaisse(){
+  if(!S.products.length)return'<div class="card">Aucun produit. Allez dans <b>Stock</b> pour ajouter vos articles.</div>';
+  var h=searchBox()+'<div class="grid" id="pl">'+fl().map(function(p){return'<button class="p" onclick="add('+p.id+')"><b>'+esc(p.name)+'</b><small>'+fmt(p.price)+' · stock '+p.qty+'</small></button>'}).join('')+'</div>';
+  var items=S.products.filter(function(p){return cart[p.id]});
+  if(items.length){
+    h+='<div class="card" style="margin-top:10px">'+items.map(function(p){return'<div class="row"><span>'+esc(p.name)+'<br><span class="mu">'+fmt(p.price*cart[p.id])+'</span></span><span class="q"><button onclick="rm('+p.id+')">−</button> <b>'+cart[p.id]+'</b> <button onclick="add('+p.id+')">+</button></span></div>'}).join('')
+    +'<div class="row"><b>Total</b><span class="big">'+fmt(cartTotal())+'</span></div>'
+    +'<div class="acts"><button class="btn" onclick="pay(\'Espèces\')">Espèces</button><button class="btn" onclick="pay(\'Mobile Money\')">Mobile Money</button></div>'
+    +'<div class="acts"><button class="btn s" onclick="credit()">À crédit</button><button class="btn s" onclick="cart={};render()">Vider</button></div></div>';
+  }
+  return h;
+}
+function add(id){var p=S.products.find(function(x){return x.id===id});if((cart[id]||0)<p.qty){cart[id]=(cart[id]||0)+1;render()}else toast('Stock insuffisant')}
+function rm(id){cart[id]--;if(cart[id]<=0)delete cart[id];render()}
+function finish(m,client){
+  var items=S.products.filter(function(p){return cart[p.id]}).map(function(p){p.qty-=cart[p.id];return{pid:p.id,n:p.name,q:cart[p.id],p:p.price}});
+  var tot=cartTotal();
+  var sale={id:uid(),d:today(),t:new Date().toISOString(),items:items,total:tot,m:m,c:client||'',s:S.seller,cn:(S.clients.find(function(x){return x.id==client})||{}).name||''};S.sales.push(sale);
+  if(m==='Crédit'){var c=S.clients.find(function(x){return x.id==client});if(c)c.debt+=tot}
+  cart={};save();render();setTimeout(function(){receipt(sale)},50);
+}
+function pay(m){finish(m)}
+function receiptTxt(s){return 'LINEKO – Reçu\n'+new Date(s.t).toLocaleString('fr-FR')+(s.s?'\nVendeur : '+s.s:'')+'\n'+s.items.map(function(i){return i.q+' x '+i.n+' = '+fmt(i.q*i.p)}).join('\n')+'\nTOTAL : '+fmt(s.total)+'\nPaiement : '+s.m+(s.cn?' ('+s.cn+')':'')+'\nMerci !'}
+function receipt(s){
+  var t=receiptTxt(s);
+  sheet('Reçu',[{l:'Texte du reçu (modifiable)',t:'area',v:t}],function(){},'Fermer');
+  var a=document.createElement('a');a.className='btn';a.style.cssText='display:block;text-align:center;text-decoration:none;margin-top:8px';a.target='_blank';a.rel='noopener';a.href='https://wa.me/?text='+encodeURIComponent(t);a.textContent='Envoyer le reçu par WhatsApp';
+  $('shc').appendChild(a);if(!s.void){var vb=document.createElement('button');vb.className='btn r';vb.style.cssText='width:100%;margin-top:8px';vb.textContent='Annuler cette vente (PIN patron)';vb.onclick=function(){close();setTimeout(function(){boss(function(){voidSale(s.id)})},50)};$('shc').appendChild(vb)}
+}
+function receiptId(id){var s=S.sales.find(function(x){return x.id===id});if(s)receipt(s)}
+function pickSeller(){
+  var o=S.sellers.map(function(n){return[n,n]});
+  sheet('Qui vend ?',[{l:'Vendeur',t:'select',o:[['','— choisir —']].concat(o)},{l:'Ou ajouter un vendeur',v:''}],function(v){
+    var n=v[1].trim()||v[0];if(!n)return false;
+    if(S.sellers.indexOf(n)<0)S.sellers.push(n);S.seller=n;save();render();
+  });
+}
+function lock(){
+  if(!S.pin)return;
+  var l=$('lk');l.style.display='flex';
+  l.innerHTML='<h2 style="text-align:center">🔒 LINEKO</h2><input id="pn" type="password" inputmode="numeric" maxlength="4" placeholder="Code PIN" style="text-align:center;font-size:24px"><button class="btn" id="pk">Ouvrir</button><div class="mu" id="pe" style="text-align:center;margin-top:8px"></div>';
+  function chk(){if($('pn').value===S.pin){l.style.display='none';l.innerHTML=''}else{$('pe').textContent='Code incorrect';$('pn').value=''}}
+  $('pk').onclick=chk;$('pn').oninput=function(){if(this.value.length===4)chk()};
+}
+document.addEventListener('visibilitychange',function(){if(document.hidden)lock()});
+function waNum(){return (S.wa||'').replace(/\D/g,'')}
+function catTxt(){
+  var l=S.products.filter(function(p){return p.qty>0});
+  return '🏪 '+(S.shop||'Ma boutique')+'\nProduits disponibles aujourd’hui :\n'+l.map(function(p){return '• '+p.name+' – '+fmt(p.price)}).join('\n')+'\n\nPour commander, répondez avec : produit + quantité + votre quartier.\nPaiement : Espèces ou Mobile Money. Merci !';
+}
+function vCat(){
+  var n=waNum();
+  return '<div class="card"><b>Ma boutique sur WhatsApp</b><div class="mu">'+(S.shop?esc(S.shop):'Nom non défini')+' · '+(n?'+'+esc(n):'N° WhatsApp non défini')+'</div><div class="acts"><button class="btn s" onclick="shopSet()">Modifier</button></div></div>'+
+  '<div class="card"><b>1. Catalogue du jour</b><div class="mu">Seuls les produits en stock sont inclus. Envoyez-le à vos clients ou publiez-le en statut.</div><div class="acts"><a class="btn" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(catTxt())+'">Envoyer le catalogue</a></div></div>'+
+  '<div class="card"><b>2. QR code pour la caisse</b><div class="mu">Le client le scanne et vous écrit sur WhatsApp. Faites une capture d’écran pour l’imprimer.</div><div class="acts"><button class="btn" onclick="showQR()">Afficher mon QR</button></div></div>';
+}
+function shopSet(){sheet('Ma boutique',[{l:'Nom de la boutique',v:S.shop||''},{l:'N° WhatsApp avec indicatif (ex. 243812345678)',t:'number',v:S.wa||''}],function(v){S.shop=v[0].trim();S.wa=v[1].replace(/\D/g,'');save();render()})}
+function showQR(){
+  var n=waNum();if(!n){shopSet();return}
+  var link='https://wa.me/'+n+'?text='+encodeURIComponent('Bonjour '+(S.shop||'')+', je voudrais commander :');
+  sheet('QR de '+esc(S.shop||'ma boutique'),[],function(){},'Fermer');
+  var d=document.createElement('div');d.style.cssText='background:#fff;padding:12px;display:flex;justify-content:center;border-radius:12px;margin:8px 0';
+  $('shc').insertBefore(d,$('shc').querySelector('.acts'));
+  try{new QRCode(d,{text:link,width:220,height:220})}catch(e){d.textContent='QR indisponible (connexion requise une fois)'}
+}
+function credit(){
+  var o=S.clients.map(function(c){return[c.id,c.name+' ('+fmt(c.debt)+')']});
+  sheet('Vente à crédit',[{l:'Client existant',t:'select',o:[['','— nouveau client —']].concat(o)},{l:'Ou nouveau nom',v:''}],function(v){
+    var id=v[0];
+    if(!id){if(!v[1].trim())return false;id=uid();S.clients.push({id:id,name:v[1].trim(),debt:0})}
+    finish('Crédit',id)
+  },'Enregistrer');
+}
+/* STOCK */
+function vStockOld(){
+  return'<div class="acts" style="margin:0 0 10px"><button class="btn" onclick="editP()">+ Produit</button></div>'+
+  (S.products.length?S.products.map(function(p){return'<div class="card row" onclick="editP('+p.id+')"><span><b>'+esc(p.name)+'</b><br><span class="mu">'+fmt(p.price)+'</span></span><span class="'+(p.qty<=3?'rd':'')+'"><b>'+p.qty+'</b> en stock</span></div>'}).join(''):'<div class="card mu">Ajoutez vos premiers produits.</div>');
+}
+function editP(id){if(id){boss(function(){editP2(id)})}else{editP2()}}
+function editP2(id){
+  var p=id?S.products.find(function(x){return x.id===id}):{name:'',price:'',qty:''};
+  sheet(id?'Modifier':'Nouveau produit',[{l:'Nom',v:p.name},{l:'Prix de vente ('+S.cur+')',t:'number',v:p.price},{l:'Quantité en stock',t:'number',v:p.qty}],function(v){
+    if(!v[0].trim()||!(+v[1]>=0)||v[1]==='')return false;
+    if(id){if(p.price!==+v[1]||p.qty!==Math.max(0,+v[2]||0))logA('Modif. '+p.name+' : prix '+p.price+'→'+(+v[1])+', stock '+p.qty+'→'+Math.max(0,+v[2]||0));p.name=v[0].trim();p.price=+v[1];p.qty=Math.max(0,+v[2]||0)}
+    else S.products.push({id:uid(),name:v[0].trim(),price:+v[1],qty:Math.max(0,+v[2]||0)});
+    save();render();
+  });
+  if(id){var b=document.createElement('button');b.className='btn r';b.style.cssText='width:100%;margin-top:8px';b.textContent='Supprimer';b.onclick=function(){logA('Produit supprimé : '+p.name);S.products=S.products.filter(function(x){return x.id!==id});delete cart[id];save();close();render()};$('shc').appendChild(b)}
+}
+/* DETTES */
+function vDettes(){
+  var tot=S.clients.reduce(function(s,c){return s+c.debt},0);
+  return'<div class="card"><span class="mu">Total à récupérer</span><div class="big am">'+fmt(tot)+'</div></div>'+
+  '<div class="acts" style="margin:0 0 10px"><button class="btn" onclick="newC()">+ Client</button></div>'+
+  S.clients.map(function(c){return'<div class="card row"><span><b>'+esc(c.name)+'</b><br><span class="'+(c.debt>0?'rd':'mu')+'">'+fmt(c.debt)+'</span></span>'+(c.debt>0?'<button class="btn" onclick="repay('+c.id+')">Encaisser</button>':'')+'</div>'}).join('');
+}
+function newC(){sheet('Nouveau client',[{l:'Nom',v:''},{l:'Dette de départ ('+S.cur+')',t:'number',v:0}],function(v){if(!v[0].trim())return false;S.clients.push({id:uid(),name:v[0].trim(),debt:+v[1]||0});save();render()})}
+function repay(id){
+  var c=S.clients.find(function(x){return x.id===id});
+  sheet('Paiement de '+esc(c.name),[{l:'Montant reçu ('+S.cur+')',t:'number',v:c.debt},{l:'Moyen',t:'select',o:[['Espèces','Espèces'],['Mobile Money','Mobile Money']]}],function(v){
+    var a=Math.min(+v[0],c.debt);if(!(a>0))return false;
+    logA('Dette encaissée : '+c.name+' '+fmt(a));c.debt-=a;S.pay.push({id:uid(),d:today(),c:c.name,a:a,m:v[1]});save();render();
+  },'Encaisser');
+}
+/* BILAN */
+function vBilan(){
+  var d=today(),sl=S.sales.filter(function(s){return s.d===d&&!s.void}),pp=S.pay.filter(function(s){return s.d===d});
+  function sum(a,f){return a.reduce(function(s,x){return s+f(x)},0)}
+  var esp=sum(sl.filter(function(s){return s.m==='Espèces'}),function(s){return s.total})+sum(pp.filter(function(s){return s.m==='Espèces'}),function(s){return s.a});
+  var mm=sum(sl.filter(function(s){return s.m==='Mobile Money'}),function(s){return s.total})+sum(pp.filter(function(s){return s.m==='Mobile Money'}),function(s){return s.a});
+  var cr=sum(sl.filter(function(s){return s.m==='Crédit'}),function(s){return s.total});
+  var ca=sum(sl,function(s){return s.total});
+  var low=S.products.filter(function(p){return p.qty<=3});var bs={};sl.forEach(function(s){var k=s.s||'—';bs[k]=(bs[k]||0)+s.total});
+  var txt='LINEKO – Bilan du '+new Date().toLocaleDateString('fr-FR')+'\nVentes: '+fmt(ca)+' ('+sl.length+')\nEspèces: '+fmt(esp)+'\nMobile Money: '+fmt(mm)+'\nCrédit donné: '+fmt(cr);
+  return'<div class="card"><span class="mu">Ventes du jour</span><div class="big">'+fmt(ca)+'</div><div class="mu">'+sl.length+' vente(s)</div></div>'+
+  '<div class="card"><div class="row"><span>Espèces en caisse</span><b>'+fmt(esp)+'</b></div><div class="row"><span>Mobile Money</span><b>'+fmt(mm)+'</b></div><div class="row"><span>Crédit donné</span><b class="am">'+fmt(cr)+'</b></div></div>'+
+  (Object.keys(bs).length>1?'<div class="card"><b>Par vendeur</b>'+Object.keys(bs).map(function(k){return'<div class="row"><span>'+esc(k)+'</span><b>'+fmt(bs[k])+'</b></div>'}).join('')+'</div>':'')+'<div class="card"><b>Dernières ventes</b> <span class="mu">(touchez pour le reçu)</span>'+(sl.slice(-5).reverse().map(function(s){return'<div class="row" onclick="receiptId('+s.id+')"><span>'+new Date(s.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · '+esc(s.m)+'</span><b>'+fmt(s.total)+'</b></div>'}).join('')||'<div class="mu">Aucune vente</div>')+'</div>'+
+  (low.length?'<div class="card"><b class="rd">Stock bas</b>'+low.map(function(p){return'<div class="row"><span>'+esc(p.name)+'</span><b>'+p.qty+'</b></div>'}).join('')+'</div>':'')+
+  '<a class="btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">Envoyer le bilan par WhatsApp</a>'+
+  '<div class="card" style="margin-top:10px"><b>Abonnement</b><div class="mu">Valide jusqu’au '+fdate(licEnd())+' · ID boutique : <b>'+S.id+'</b></div><div class="acts"><button class="btn s" onclick="codeSheet()">Saisir un code</button></div></div><div class="acts"><button class="btn s" onclick="closeCash()">Clôturer la caisse</button><button class="btn s" onclick="journal()">Journal</button></div><div class="acts"><button class="btn s" onclick="cfg()">Réglages & sauvegarde</button></div>';
+}
+function cfg(){boss(cfg2)}
+function cfg2(){
+  sheet('Réglages',[{l:'Devise affichée',t:'select',o:[['CDF','CDF (franc congolais)'],['USD','USD (dollar)']]},{l:'Sauvegarde (copiez ce texte ou collez-en un pour restaurer)',t:'area',v:JSON.stringify(S)},{l:'PIN d’ouverture (4 chiffres, vide = aucun)',t:'number',v:S.pin},{l:'PIN patron (4 chiffres) : protège annulations, prix, stock, réglages',t:'number',v:S.bpin||''}],function(v){
+    if((v[2]&&!/^\d{4}$/.test(v[2]))||(v[3]&&!/^\d{4}$/.test(v[3]))){toast('PIN : 4 chiffres exactement');return false}try{var n=JSON.parse(v[1]);if(n&&n.products)S=Object.assign({cur:'CDF',products:[],clients:[],sales:[],pay:[],pin:'',sellers:[],seller:''},n)}catch(e){toast('Sauvegarde invalide');return false}
+    S.cur=v[0];S.pin=(v[2]||'').trim();S.bpin=(v[3]||'').trim();init();save();render();
+  });
+  $('f0').value=S.cur;
+}
+var OP_WA='243891329744';
+var SECRET='LNK-7f3a9c';
+function hs(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36).toUpperCase().padStart(5,'0').slice(-5)}
+function addDays(d,n){return new Date(new Date(d).getTime()+n*864e5).toISOString().slice(0,10)}
+function fdate(d){return new Date(d).toLocaleDateString('fr-FR')}
+function toast(m){var t=$('tt');t.textContent=m;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(function(){t.style.display='none'},3500)}
+function init(){if(!S.id)S.id=String(1000+Math.floor(Math.random()*9000));if(!S.trial)S.trial=addDays(today(),7);save()}
+function now(){var t=today();if(S.last&&t<S.last)t=S.last;S.last=t;return t}
+function licEnd(){return (S.lic&&S.lic>S.trial)?S.lic:S.trial}
+function licOK(){return now()<=licEnd()}
+function tryCode(raw){
+  var m=String(raw).trim().toUpperCase().replace(/\s/g,'').match(/^(\d{4})-(\d{6})-([0-9A-Z]{5})$/);
+  if(!m||hs(m[1]+m[2]+SECRET)!==m[3])return 'Code invalide';
+  if(m[1]!==S.id)return 'Ce code est pour une autre boutique';
+  var u='20'+m[2].slice(0,2)+'-'+m[2].slice(2,4)+'-'+m[2].slice(4,6);
+  if(u<now())return 'Code expiré';
+  if(S.lic&&u<=S.lic)return 'Code déjà utilisé';
+  S.lic=u;logA('Abonnement activé jusqu’au '+fdate(u));save();return '';
+}
+function lic(){
+  var l=$('lc');
+  if(licOK()){if(l.style.display==='flex'){l.style.display='none';l.innerHTML=''}return}
+  if(l.style.display==='flex')return;
+  l.style.display='flex';
+  l.innerHTML='<h2 style="text-align:center">🔒 Abonnement expiré</h2><p class="mu" style="text-align:center">Vos données sont conservées. Payez votre abonnement LINEKO, puis saisissez le code reçu pour retrouver l’accès.</p><div class="card" style="text-align:center">ID boutique<div class="big">'+S.id+'</div></div><input id="cd" placeholder="Code (ex. 4821-261231-AB12C)" style="text-align:center;text-transform:uppercase"><button class="btn" id="ca">Activer</button><div id="ce" class="rd" style="text-align:center;margin-top:8px"></div>'+(OP_WA?'<a class="btn s" style="display:block;text-align:center;text-decoration:none;margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/'+OP_WA+'?text='+encodeURIComponent('Bonjour LINEKO, je veux renouveler mon abonnement. ID boutique : '+S.id)+'">Contacter LINEKO sur WhatsApp</a>':'');
+  $('ca').onclick=function(){var e=tryCode($('cd').value);if(e){$('ce').textContent=e}else{lic();render();toast('Abonnement activé jusqu’au '+fdate(S.lic))}};
+}
+function codeSheet(){sheet('Code d’abonnement',[{l:'ID boutique : '+S.id+' — saisissez votre code',v:''}],function(v){var e=tryCode(v[0]);if(e){toast(e);return false}save();render();toast('Abonnement activé jusqu’au '+fdate(S.lic))},'Activer')}
+function logA(t){S.log=S.log||[];S.log.push({t:new Date().toISOString(),u:S.seller||'—',a:t});if(S.log.length>300)S.log.shift()}
+function boss(cb){
+  if(!S.bpin){cb();return}
+  sheet('PIN patron requis',[{l:'Code du patron',t:'password'}],function(v){
+    if(v[0]!==S.bpin){toast('PIN incorrect');return false}
+    setTimeout(cb,50);
+  },'Confirmer');
+}
+function voidSale(id){
+  var s=S.sales.find(function(x){return x.id===id});if(!s||s.void)return;
+  s.items.forEach(function(i){var p=S.products.find(function(x){return x.id===i.pid})||S.products.find(function(x){return x.name===i.n});if(p)p.qty+=i.q});
+  if(s.m==='Crédit'){var c=S.clients.find(function(x){return x.id==s.c});if(c)c.debt=Math.max(0,c.debt-s.total)}
+  s.void=1;logA('Vente annulée : '+fmt(s.total)+' ('+s.m+')');save();render();toast('Vente annulée, stock restauré');
+}
+function journal(){
+  var l=(S.log||[]).slice(-40).reverse().map(function(x){return new Date(x.t).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' · '+x.u+' · '+x.a}).join('\n')||'Aucune action enregistrée';
+  sheet('Journal des actions',[{l:'40 dernières actions',t:'area',v:l}],function(){},'Fermer');
+}
+function todayEsp(){var d=today(),t=0;S.sales.forEach(function(s){if(s.d===d&&!s.void&&s.m==='Espèces')t+=s.total});S.pay.forEach(function(p){if(p.d===d&&p.m==='Espèces')t+=p.a});return t}
+function closeCash(){
+  var exp=todayEsp();
+  sheet('Clôture de caisse',[{l:'Espèces attendues : '+fmt(exp)+'. Espèces comptées ('+S.cur+')',t:'number',v:''}],function(v){
+    if(v[0]==='')return false;var c=+v[0],d=c-exp;
+    logA('Clôture caisse : attendu '+fmt(exp)+', compté '+fmt(c)+', écart '+fmt(d));save();
+    toast(d===0?'Caisse juste ✔':(d<0?'Manque ':'Excédent ')+fmt(Math.abs(d)));
+  },'Valider');
+}
+var q='';
+function searchBox(){return'<input id="qs" type="search" placeholder="Rechercher un produit…" value="'+esc(q)+'" oninput="srch(this.value)">'}
+function fl(){var s=q.trim().toLowerCase(),l=S.products;if(s)l=l.filter(function(p){return p.name.toLowerCase().indexOf(s)>=0});return l.slice(0,60)}
+function pBtn(p){return'<button class="p" onclick="add('+p.id+')"><b>'+esc(p.name)+'</b><small>'+fmt(p.price)+' · stock '+p.qty+'</small></button>'}
+function stockRow(p){return'<div class="card row" onclick="editP('+p.id+')"><span><b>'+esc(p.name)+'</b><br><span class="mu">'+fmt(p.price)+'</span></span><span class="'+(p.qty<=3?'rd':'')+'"><b>'+p.qty+'</b> en stock</span></div>'}
+function srch(v){q=v;var e=$('pl');if(!e)return;var l=fl();e.innerHTML=l.length?l.map(tab==='caisse'?pBtn:stockRow).join(''):'<div class="mu">Aucun résultat</div>'}
+function vStock(){
+  return'<div class="acts" style="margin:0 0 10px"><button class="btn" onclick="editP()">+ Produit</button><button class="btn s" onclick="importP()">Importer une liste</button></div>'+
+  (S.products.length?searchBox()+'<div id="pl">'+fl().map(stockRow).join('')+'</div>'+(S.products.length>60&&!q.trim()?'<div class="mu" style="text-align:center">'+S.products.length+' produits · tapez pour chercher</div>':''):'<div class="card mu">Ajoutez vos premiers produits ou importez une liste.</div>');
+}
+function importP(){boss(importP2)}
+function importP2(){
+  sheet('Importer une liste',[{l:'Un produit par ligne : nom ; prix ; quantité (ex. Riz 5kg ; 12000 ; 40)',t:'area',v:''}],function(v){
+    var a0=0,u0=0,bad=0,base=Date.now()*1000,i=0;
+    v[0].split(/\r?\n/).forEach(function(line){
+      if(!line.trim())return;
+      var f=line.split(/;|\t|\|/),n=(f[0]||'').trim(),pr=parseFloat(String(f[1]||'').replace(/\s/g,'').replace(',','.')),qy=parseInt(String(f[2]||'0').replace(/\s/g,''),10)||0;
+      if(!n||!(pr>=0)){bad++;return}
+      var p=S.products.find(function(x){return x.name.toLowerCase()===n.toLowerCase()});
+      if(p){p.price=pr;p.qty=Math.max(0,qy);u0++}else{S.products.push({id:base+(i++),name:n,price:pr,qty:Math.max(0,qy)});a0++}
+    });
+    if(!a0&&!u0){toast('Aucune ligne valide');return false}
+    logA('Import : '+a0+' ajout(s), '+u0+' mise(s) à jour');save();render();
+    toast(a0+' ajouté(s), '+u0+' mis à jour'+(bad?', '+bad+' ligne(s) ignorée(s)':''));
+  },'Importer');
+}
+setInterval(lic,30000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)lic()});
+LBK.init({name:'lineko-vendeur',get:function(){return S},has:function(){return S.sales.length>0},ok:function(n){return n&&n.products},set:function(n){S=Object.assign({cur:'CDF',products:[],clients:[],sales:[],pay:[],pin:'',sellers:[],seller:''},n);init();save();render();toast('Données restaurées')}});
+init();lock();render();
+</script></body></html>
