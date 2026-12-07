@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LINEKO Suivi abonnés</title><link rel="manifest" href="manifest-abonnes.json"><meta name="theme-color" content="#0b7a4b"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>LINEKO Suivi abonnés</title><link rel="manifest" href="manifest-abonnes.json"><meta name="theme-color" content="#070A12"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{box-sizing:border-box;--bg:#f4f6f2;--cd:#fff;--tx:#17201a;--mu:#68736b;--pr:#0b7a4b;--pt:#fff;--bd:#dfe4dd;--rd:#c0392b;--am:#b7791f;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101411;--cd:#1a201c;--tx:#eef2ee;--mu:#9aa69d;--pr:#2fbf80;--pt:#07130d;--bd:#2a332d;--rd:#ef7a6c;--am:#e0b04a;color-scheme:dark}}
@@ -28,8 +28,9 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--bd);border-
 input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;text-align:left;height:50px}
 #tt{position:fixed;left:12px;right:12px;bottom:30px;background:#222;color:#fff;padding:12px;border-radius:10px;z-index:60;display:none;text-align:center}
 #sh>div{background:var(--cd);width:100%;border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));max-height:90%;overflow:auto}
+html:root:root:root{--bg:#070A12;--cd:#0E1633;--tx:#EEF1F8;--mu:#9AA6C4;--pr:#D49B27;--pt:#070A12;--bd:#25316A;--rd:#F08A7C;--am:#E8B84A;color-scheme:dark}header{background:linear-gradient(180deg,#102568,#070A12);border-bottom:1px solid #D49B2766}header img{height:24px;display:block}.mn{display:flex;flex-direction:column;gap:8px}.mn .p{display:flex;justify-content:space-between;align-items:center;width:100%;font-family:inherit}
 </style></head><body>
-<header style="display:flex;justify-content:space-between;align-items:center"><span>LINEKO <small>Suivi des abonnés</small></span><button onclick="LBK.open()" style="border:0;background:none;font-size:20px" aria-label="Sauvegarde">💾</button></header>
+<header style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px"><img src="logo.png" alt="LINEKO"><small>Suivi des abonnés</small></span><button onclick="LBK.open()" style="border:0;background:none;font-size:20px" aria-label="Sauvegarde">💾</button></header>
 <main id="v"></main>
 <div id="sh"><div id="shc"></div></div><div id="tt"></div>
 <script src="backup.js"></script>
@@ -88,8 +89,10 @@ function render(){
   $('v').innerHTML=LBK.banner()+h;
 }
 function addS(){
-  sheet('Nouveau marchand',[{l:'Nom de la boutique',v:''},{l:'WhatsApp avec indicatif (ex. 243812345678)',t:'number',v:''},{l:'ID boutique (affiché dans l’app du marchand)',t:'number',v:''},{l:'Prix mensuel ($)',t:'number',v:5},{l:'Date de début',t:'date',v:today()},{l:'Jours gratuits',t:'number',v:30}],function(v){
+  sheet('Nouveau marchand',[{l:'Nom de la boutique',v:''},{l:'WhatsApp avec indicatif (ex. 243812345678)',t:'number',v:''},{l:'ID boutique (affiché dans l’app du marchand)',t:'number',v:''},{l:'Prix mensuel ($)',t:'number',v:5},{l:'Date de début',t:'date',v:today()},{l:'Jours gratuits',t:'number',v:7}],function(v){
     if(!v[0].trim()||!v[4])return false;
+    var dp=function(t){return String(t||'').replace(/\D/g,'').slice(-9)};var d=S.subs.find(function(x){return (dp(v[1])&&dp(x.tel)===dp(v[1]))||String(x.n).toLowerCase()===v[0].trim().toLowerCase()||(v[2]&&String(x.bid)===String(v[2]))});
+    if(d){if(!confirm('« '+d.n+' » existe déjà (même nom, numéro ou ID). Son essai gratuit est déjà utilisé. Créer cette fiche SANS jours gratuits ?'))return false;v[5]=0}
     S.subs.push({id:uid(),n:v[0].trim(),tel:v[1],bid:v[2],price:+v[3]||0,start:v[4],until:addDays(v[4],+v[5]||0)});save();render();
   });
 }

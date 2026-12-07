@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LINEKO Vendeur</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b7a4b"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>LINEKO Vendeur</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#070A12"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{box-sizing:border-box;--bg:#f4f6f2;--cd:#fff;--tx:#17201a;--mu:#68736b;--pr:#0b7a4b;--pt:#fff;--bd:#dfe4dd;--rd:#c0392b;--am:#b7791f;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101411;--cd:#1a201c;--tx:#eef2ee;--mu:#9aa69d;--pr:#2fbf80;--pt:#07130d;--bd:#2a332d;--rd:#ef7a6c;--am:#e0b04a;color-scheme:dark}}
@@ -35,8 +35,9 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--bd);border-
 #lk{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column;justify-content:center;padding:24px}
 #sh{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;z-index:20}
 #sh>div{background:var(--cd);width:100%;border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));max-height:90%;overflow:auto}
+html:root:root:root{--bg:#070A12;--cd:#0E1633;--tx:#EEF1F8;--mu:#9AA6C4;--pr:#D49B27;--pt:#070A12;--bd:#25316A;--rd:#F08A7C;--am:#E8B84A;color-scheme:dark}header{background:linear-gradient(180deg,#102568,#070A12);border-bottom:1px solid #D49B2766}header img{height:24px;display:block}.mn{display:flex;flex-direction:column;gap:8px}.mn .p{display:flex;justify-content:space-between;align-items:center;width:100%;font-family:inherit}
 </style></head><body>
-<header><span>LINEKO <small>Vendeur PRO</small></span><small id="dt" onclick="pickSeller()" style="cursor:pointer"></small><button onclick="LBK.open()" style="border:0;background:none;font-size:20px" aria-label="Sauvegarde">💾</button></header>
+<header><span style="display:flex;align-items:center;gap:8px"><img src="logo.png" alt="LINEKO"><small id="hn">Vendeur PRO</small></span><small id="dt" onclick="pickSeller()" style="cursor:pointer"></small><span><button onclick="params()" style="border:0;background:none;font-size:20px" aria-label="Paramètres">⚙️</button><button onclick="LBK.open()" style="border:0;background:none;font-size:20px" aria-label="Sauvegarde">💾</button></span></header>
 <main id="v"></main>
 <nav id="nv"></nav>
 <div id="sh"><div id="shc"></div></div>
@@ -67,7 +68,7 @@ function sheet(title,fields,ok,label){
   $('go').onclick=function(){var v=fields.map(function(f,i){return $('f'+i).value});if(ok(v)!==false)close()};
 }
 function close(){$('sh').style.display='none'}
-function render(){lic();
+function render(){lic();applyShop();
   var t=[['caisse','Caisse'],['stock','Stock'],['dettes','Dettes'],['bilan','Bilan'],['cat','Catalogue']];
   $('nv').innerHTML=t.map(function(x){return'<button class="'+(tab===x[0]?'on':'')+'" onclick="tab=\''+x[0]+'\';q=\'\';render()">'+x[1]+'</button>'}).join('');
   $('dt').textContent=(S.seller?'👤 '+S.seller:'👤 Vendeur')+' ▾';
@@ -196,6 +197,16 @@ function vBilan(){
   '<a class="btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">Envoyer le bilan par WhatsApp</a>'+
   '<div class="card" style="margin-top:10px"><b>Abonnement</b><div class="mu">Valide jusqu’au '+fdate(licEnd())+' · ID boutique : <b>'+S.id+'</b></div><div class="acts"><button class="btn s" onclick="codeSheet()">Saisir un code</button></div></div><div class="acts"><button class="btn s" onclick="closeCash()">Clôturer la caisse</button><button class="btn s" onclick="journal()">Journal</button></div><div class="acts"><button class="btn s" onclick="cfg()">Réglages & sauvegarde</button></div>';
 }
+function applyShop(){var h=$('hn');if(h)h.textContent=S.shop||'Vendeur PRO'}
+function shopName(){sheet('Nom de la boutique',[{l:'Nom affiché en haut de l’écran',v:S.shop||''}],function(v){S.shop=v[0].trim();save();applyShop();setTimeout(params,60)})}
+function params(){var e=licEnd();$('shc').innerHTML='<img src="logo.png" alt="LINEKO" style="height:30px;display:block;margin:0 0 4px"><h3 style="margin:6px 0 10px">Paramètres</h3><div class="mn">'
++'<button class="p" onclick="shopName()"><span>Nom de la boutique<small>'+esc(S.shop||'Non défini')+'</small></span><b>›</b></button>'
++'<button class="p" onclick="close();cfg()"><span>Devise et sécurité (PIN)<small>Devise '+S.cur+' · PIN d’ouverture et PIN patron</small></span><b>›</b></button>'
++'<button class="p" onclick="close();codeSheet()"><span>Abonnement<small>Valide jusqu’au '+fdate(e)+' · ID '+S.id+'</small></span><b>›</b></button>'
++'<button class="p" onclick="LBK.open()"><span>Sauvegarde et restauration<small>Fichier à envoyer sur WhatsApp</small></span><b>›</b></button>'
++'<button class="p" onclick="close();journal()"><span>Journal d’activité<small>Historique des actions</small></span><b>›</b></button>'
++'<a class="p" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+OP_WA+'?text='+encodeURIComponent('Bonjour LINEKO, j’ai besoin d’aide. ID boutique : '+S.id)+'"><span>Aide LINEKO sur WhatsApp<small>Support</small></span><b>›</b></a></div>'
++'<p class="mu" style="text-align:center;margin-top:12px">LINEKO Vendeur · Relier les boutiques. Digitaliser le commerce.</p><div class="acts"><button class="btn s" onclick="close()">Fermer</button></div>';$('sh').style.display='flex'}
 function cfg(){boss(cfg2)}
 function cfg2(){
   sheet('Réglages',[{l:'Devise affichée',t:'select',o:[['CDF','CDF (franc congolais)'],['USD','USD (dollar)']]},{l:'Sauvegarde (copiez ce texte ou collez-en un pour restaurer)',t:'area',v:JSON.stringify(S)},{l:'PIN d’ouverture (4 chiffres, vide = aucun)',t:'number',v:S.pin},{l:'PIN patron (4 chiffres) : protège annulations, prix, stock, réglages',t:'number',v:S.bpin||''}],function(v){
@@ -210,10 +221,10 @@ function hs(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h
 function addDays(d,n){return new Date(new Date(d).getTime()+n*864e5).toISOString().slice(0,10)}
 function fdate(d){return new Date(d).toLocaleDateString('fr-FR')}
 function toast(m){var t=$('tt');t.textContent=m;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(function(){t.style.display='none'},3500)}
-function init(){if(!S.id)S.id=String(1000+Math.floor(Math.random()*9000));if(!S.trial)S.trial=addDays(today(),7);save()}
+function init(){if(!S.id)S.id=String(1000+Math.floor(Math.random()*9000));save()}
 function now(){var t=today();if(S.last&&t<S.last)t=S.last;S.last=t;return t}
-function licEnd(){return (S.lic&&S.lic>S.trial)?S.lic:S.trial}
-function licOK(){return now()<=licEnd()}
+function licEnd(){var a=S.lic||'',b=S.trial||'';return a>b?a:b}
+function licOK(){return !!licEnd()&&now()<=licEnd()}
 function tryCode(raw){
   var m=String(raw).trim().toUpperCase().replace(/\s/g,'').match(/^(\d{4})-(\d{6})-([0-9A-Z]{5})$/);
   if(!m||hs(m[1]+m[2]+SECRET)!==m[3])return 'Code invalide';
@@ -228,7 +239,7 @@ function lic(){
   if(licOK()){if(l.style.display==='flex'){l.style.display='none';l.innerHTML=''}return}
   if(l.style.display==='flex')return;
   l.style.display='flex';
-  l.innerHTML='<h2 style="text-align:center">🔒 Abonnement expiré</h2><p class="mu" style="text-align:center">Vos données sont conservées. Payez votre abonnement LINEKO, puis saisissez le code reçu pour retrouver l’accès.</p><div class="card" style="text-align:center">ID boutique<div class="big">'+S.id+'</div></div><input id="cd" placeholder="Code (ex. 4821-261231-AB12C)" style="text-align:center;text-transform:uppercase"><button class="btn" id="ca">Activer</button><div id="ce" class="rd" style="text-align:center;margin-top:8px"></div>'+(OP_WA?'<a class="btn s" style="display:block;text-align:center;text-decoration:none;margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/'+OP_WA+'?text='+encodeURIComponent('Bonjour LINEKO, je veux renouveler mon abonnement. ID boutique : '+S.id)+'">Contacter LINEKO sur WhatsApp</a>':'');
+  l.innerHTML=''+(licEnd()?'<h2 style="text-align:center">🔒 Abonnement expiré</h2><p class="mu" style="text-align:center">Vos données sont conservées. Payez votre abonnement LINEKO, puis saisissez le code reçu pour retrouver l’accès.</p>':'<img src="logo.png" alt="LINEKO" style="height:44px;display:block;margin:0 auto 14px"><h2 style="text-align:center">Bienvenue 👋</h2><p class="mu" style="text-align:center">Pour démarrer votre essai gratuit de 7 jours, envoyez votre ID boutique à LINEKO sur WhatsApp. Vous recevrez un code à saisir ici.</p>')+'<div class="card" style="text-align:center">ID boutique<div class="big">'+S.id+'</div></div><input id="cd" placeholder="Code (ex. 4821-261231-AB12C)" style="text-align:center;text-transform:uppercase"><button class="btn" id="ca">Activer</button><div id="ce" class="rd" style="text-align:center;margin-top:8px"></div>'+(OP_WA?'<a class="btn s" style="display:block;text-align:center;text-decoration:none;margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/'+OP_WA+'?text='+encodeURIComponent((licEnd()?'Bonjour LINEKO, je veux renouveler mon abonnement. ID boutique : ':'Bonjour LINEKO, je veux mon essai gratuit de 7 jours. ID boutique : ')+S.id)+'">'+(licEnd()?'Contacter LINEKO sur WhatsApp':'Demander mon essai sur WhatsApp')+'</a>':'');
   $('ca').onclick=function(){var e=tryCode($('cd').value);if(e){$('ce').textContent=e}else{lic();render();toast('Abonnement activé jusqu’au '+fdate(S.lic))}};
 }
 function codeSheet(){sheet('Code d’abonnement',[{l:'ID boutique : '+S.id+' — saisissez votre code',v:''}],function(v){var e=tryCode(v[0]);if(e){toast(e);return false}save();render();toast('Abonnement activé jusqu’au '+fdate(S.lic))},'Activer')}
