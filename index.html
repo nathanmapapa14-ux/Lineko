@@ -63,8 +63,10 @@ input:focus,select:focus,textarea:focus{border-color:#D49B27;box-shadow:0 0 0 3p
 #tt{background:#0E1633;border:1px solid rgba(212,155,57,.4);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .ok{color:#63D6A0}.g{gap:10px}.g .card{padding:14px}
 header{gap:8px}header>span:first-child{display:flex;align-items:center;gap:8px;min-width:0}header>span:first-child small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}header>small{white-space:nowrap;flex:none}header>span:last-child{display:flex;gap:2px;flex:none}header button{padding:2px 4px}header img{height:20px}
+.x{position:sticky;top:0;float:right;z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid rgba(212,155,57,.45);background:#0E1633;color:#F3C95F;font-size:18px;margin:-6px -4px 0 8px}
+.dot{position:relative}.dot::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:#D49B27;box-shadow:0 0 0 2px #070A12}
 </style></head><body>
-<header><span style="display:flex;align-items:center;gap:8px"><img src="logo.png" alt="LINEKO"><small id="hn">Vendeur PRO</small></span><small id="dt" onclick="pickSeller()" style="cursor:pointer"></small><span><button onclick="params()" style="border:0;background:none;font-size:20px" aria-label="Paramètres">⚙️</button><button onclick="LBK.open()" style="border:0;background:none;font-size:20px" aria-label="Sauvegarde">💾</button></span></header>
+<header><span style="display:flex;align-items:center;gap:8px"><img src="logo.png" alt="LINEKO"><small id="hn">Vendeur PRO</small></span><small id="dt" onclick="pickSeller()" style="cursor:pointer"></small><span><button id="gb" onclick="params()" style="border:0;background:none;font-size:20px" aria-label="Paramètres">⚙️</button></span></header>
 <main id="v"></main>
 <nav id="nv"></nav>
 <div id="sh"><div id="shc"></div></div>
@@ -99,7 +101,7 @@ function render(){lic();applyShop();
   var t=[['caisse','Caisse'],['stock','Stock'],['dettes','Dettes'],['bilan','Bilan'],['cat','Catalogue']];
   $('nv').innerHTML=t.map(function(x){return'<button class="'+(tab===x[0]?'on':'')+'" onclick="tab=\''+x[0]+'\';q=\'\';render()">'+x[1]+'</button>'}).join('');
   $('dt').textContent=(S.seller?'👤 '+S.seller:'👤 Vendeur')+' ▾';
-  $('v').innerHTML=LBK.banner()+({caisse:vCaisse,stock:vStock,dettes:vDettes,bilan:vBilan,cat:vCat})[tab]();
+  $('v').innerHTML=({caisse:vCaisse,stock:vStock,dettes:vDettes,bilan:vBilan,cat:vCat})[tab]();
 }
 /* CAISSE */
 function cartTotal(){return S.products.reduce(function(s,p){return s+(cart[p.id]||0)*p.price},0)}
@@ -222,19 +224,20 @@ function vBilan(){
   (Object.keys(bs).length>1?'<div class="card"><b>Par vendeur</b>'+Object.keys(bs).map(function(k){return'<div class="row"><span>'+esc(k)+'</span><b>'+fmt(bs[k])+'</b></div>'}).join('')+'</div>':'')+'<div class="card"><b>Dernières ventes</b> <span class="mu">(touchez pour le reçu)</span>'+(sl.slice(-5).reverse().map(function(s){return'<div class="row" onclick="receiptId('+s.id+')"><span>'+new Date(s.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · '+esc(s.m)+'</span><b>'+fmt(s.total)+'</b></div>'}).join('')||'<div class="mu">Aucune vente</div>')+'</div>'+
   (low.length?'<div class="card"><b class="rd">Stock bas</b>'+low.map(function(p){return'<div class="row"><span>'+esc(p.name)+'</span><b>'+p.qty+'</b></div>'}).join('')+'</div>':'')+
   '<a class="btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">Envoyer le bilan par WhatsApp</a>'+
-  '<div class="card" style="margin-top:10px"><b>Abonnement</b><div class="mu">Valide jusqu’au '+fdate(licEnd())+' · ID boutique : <b>'+S.id+'</b></div><div class="acts"><button class="btn s" onclick="codeSheet()">Saisir un code</button></div></div><div class="acts"><button class="btn s" onclick="closeCash()">Clôturer la caisse</button><button class="btn s" onclick="journal()">Journal</button></div><div class="acts"><button class="btn s" onclick="cfg()">Réglages & sauvegarde</button></div>';
+  '<div class="card" style="margin-top:10px"><b>Abonnement</b><div class="mu">Valide jusqu’au '+fdate(licEnd())+' · ID boutique : <b>'+S.id+'</b></div><div class="acts"><button class="btn s" onclick="codeSheet()">Saisir un code</button></div></div><div class="acts"><button class="btn s" onclick="closeCash()">Clôturer la caisse</button><button class="btn s" onclick="journal()">Journal</button></div>';
 }
-function applyShop(){var h=$('hn');if(h)h.textContent=S.shop||'Vendeur PRO'}
+function applyShop(){var h=$('hn');if(h)h.textContent=S.shop||'Vendeur PRO';var g=$('gb');if(g)g.classList.toggle('dot',LBK.due())}
 function shopName(){sheet('Nom de la boutique',[{l:'Nom affiché en haut de l’écran',v:S.shop||''}],function(v){S.shop=v[0].trim();save();applyShop();setTimeout(params,60)})}
-function params(){var e=licEnd();$('shc').innerHTML='<img src="logo.png" alt="LINEKO" style="height:30px;display:block;margin:0 0 4px"><h3 style="margin:6px 0 10px">Paramètres</h3><div class="mn">'
+function params(){var e=licEnd();$('shc').innerHTML='<button class="x" onclick="shut()" aria-label="Fermer">✕</button><img src="logo.png" alt="LINEKO" style="height:30px;display:block;margin:0 0 4px"><h3 style="margin:6px 0 10px">Paramètres</h3><div class="mn">'
 +'<button class="p" onclick="shopName()"><span>Nom de la boutique<small>'+esc(S.shop||'Non défini')+'</small></span><b>›</b></button>'
-+'<button class="p" onclick="close();cfg()"><span>Devise et sécurité (PIN)<small>Devise '+S.cur+' · PIN d’ouverture et PIN patron</small></span><b>›</b></button>'
-+'<button class="p" onclick="close();codeSheet()"><span>Abonnement<small>Valide jusqu’au '+fdate(e)+' · ID '+S.id+'</small></span><b>›</b></button>'
++'<button class="p" onclick="shut();cfg()"><span>Devise et sécurité (PIN)<small>Devise '+S.cur+' · PIN d’ouverture et PIN patron</small></span><b>›</b></button>'
++'<button class="p" onclick="shut();codeSheet()"><span>Abonnement<small>Valide jusqu’au '+fdate(e)+' · ID '+S.id+'</small></span><b>›</b></button>'
 +'<button class="p" onclick="hist(\'j\')"><span>Historique et graphiques<small>Ventes par jour, semaine, mois, année</small></span><b>›</b></button>'
-+'<button class="p" onclick="LBK.open()"><span>Sauvegarde et restauration<small>Fichier à envoyer sur WhatsApp</small></span><b>›</b></button>'
-+'<button class="p" onclick="close();journal()"><span>Journal d’activité<small>Historique des actions</small></span><b>›</b></button>'
++'<button class="p" onclick="LBK.open()"><span>Sauvegarde et restauration<small>'+LBK.status()+'</small></span><b>›</b></button>'
++'<button class="p" onclick="shut();journal()"><span>Journal d’activité<small>Historique des actions</small></span><b>›</b></button>'
 +'<a class="p" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+OP_WA+'?text='+encodeURIComponent('Bonjour LINEKO, j’ai besoin d’aide. ID boutique : '+S.id)+'"><span>Aide LINEKO sur WhatsApp<small>Support</small></span><b>›</b></a></div>'
-+'<p class="mu" style="text-align:center;margin-top:12px">LINEKO Vendeur · Relier les boutiques. Digitaliser le commerce.</p><div class="acts"><button class="btn s" onclick="close()">Fermer</button></div>';$('sh').style.display='flex'}
++'<p class="mu" style="text-align:center;margin-top:12px">LINEKO Vendeur · Relier les boutiques. Digitaliser le commerce.</p><div class="acts"><button class="btn s" onclick="shut()">Fermer</button></div>';$('sh').style.display='flex'}
+function shut(){$('sh').style.display='none'}
 var hp='j';
 function hist(p){
  hp=p||hp;var sl=S.sales.filter(function(s){return !s.void&&s.d});
@@ -261,11 +264,11 @@ function hist(p){
  var tp=Object.keys(pr).sort(function(a,b){return pr[b]-pr[a]}).slice(0,3);
  var tabs=[['j','Jours'],['s','Semaines'],['m','Mois'],['y','Années']].map(function(t){return'<button class="btn s" style="flex:1;padding:8px 2px'+(t[0]===hp?';background:#D49B27;color:#070A12':'')+'" onclick="hist(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');
  var rows=B.slice().reverse().filter(function(b){return b.v>0}).slice(0,10).map(function(b){return'<div class="row"><span>'+b.f+' <span class="mu">('+b.n+')</span></span><b>'+fmt(b.v)+'</b></div>'}).join('');
- $('shc').innerHTML='<div style="max-height:82vh;overflow:auto"><h3 style="margin:0 0 8px">📊 Historique des ventes</h3><div style="display:flex;gap:6px;margin-bottom:10px">'+tabs+'</div>'
+ $('shc').innerHTML='<div><button class="x" onclick="shut()" aria-label="Fermer">✕</button><h3 style="margin:0 0 8px">📊 Historique des ventes</h3><div style="display:flex;gap:6px;margin-bottom:10px">'+tabs+'</div>'
  +'<div class="card"><span class="mu">'+NM[0]+'</span><div class="big">'+fmt(last.v)+'</div><div class="mu">'+last.n+' vente(s) · total affiché : '+fmt(tot)+'</div><p style="margin:8px 0 0">'+msg+'</p></div>'
  +'<div class="card"><svg viewBox="0 0 360 155" width="100%">'+sv+'</svg>'+(best.v?'<div class="mu">Meilleur '+NM[2]+' : <b>'+best.f+'</b> · '+fmt(best.v)+'</div>':'')+'</div>'
  +(tp.length?'<div class="card"><b>Produits les plus vendus</b>'+tp.map(function(t){return'<div class="row"><span>'+esc(t)+'</span><b>'+fmt(pr[t])+'</b></div>'}).join('')+'</div>':'')
- +(rows?'<div class="card"><b>Détail</b>'+rows+'</div>':'')+'<div class="acts"><button class="btn s" onclick="close()">Fermer</button></div></div>';$('sh').style.display='flex';
+ +(rows?'<div class="card"><b>Détail</b>'+rows+'</div>':'')+'<div class="acts"><button class="btn s" onclick="shut()">Fermer</button></div></div>';$('sh').style.display='flex';
 }
 function cfg(){boss(cfg2)}
 function cfg2(){
@@ -358,6 +361,7 @@ function importP2(){
 }
 setInterval(lic,30000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)lic()});
+$('sh').addEventListener('click',function(e){if(e.target===this)shut()});
 LBK.init({name:'lineko-vendeur',get:function(){return S},has:function(){return S.sales.length>0},ok:function(n){return n&&n.products},set:function(n){S=Object.assign({cur:'CDF',products:[],clients:[],sales:[],pay:[],pin:'',sellers:[],seller:''},n);init();save();render();toast('Données restaurées')}});
 init();lock();render();
 </script></body></html>

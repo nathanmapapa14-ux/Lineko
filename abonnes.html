@@ -55,8 +55,10 @@ input:focus,select:focus,textarea:focus{border-color:#D49B27;box-shadow:0 0 0 3p
 #lc,#lk{background:radial-gradient(110% 60% at 50% 0%,#1a3a9a66,transparent 65%),#070A12}
 #tt{background:#0E1633;border:1px solid rgba(212,155,57,.4);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 .ok{color:#63D6A0}.g{gap:10px}.g .card{padding:14px}
+.dot{position:relative}.dot::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:#D49B27;box-shadow:0 0 0 2px #070A12}
+.x{position:sticky;top:0;float:right;z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid rgba(212,155,57,.45);background:#0E1633;color:#F3C95F;font-size:18px;margin:-6px -4px 0 8px}.mn{display:flex;flex-direction:column;gap:8px}.mn .p{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;color:#EEF1F8;font-size:15px;font-family:inherit}.p small{display:block;color:#9AA6C4}
 </style></head><body>
-<header style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px"><img src="logo.png" alt="LINEKO"><small>Suivi des abonnés</small></span><button onclick="LBK.open()" style="border:0;background:none;font-size:20px" aria-label="Sauvegarde">💾</button></header>
+<header style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px"><img src="logo.png" alt="LINEKO"><small>Suivi des abonnés</small></span><button id="gb" onclick="params()" style="border:0;background:none;font-size:20px" aria-label="Paramètres">⚙️</button></header>
 <main id="v"></main>
 <div id="sh"><div id="shc"></div></div><div id="tt"></div>
 <script src="backup.js"></script>
@@ -101,7 +103,7 @@ function render(){
   var late=S.subs.filter(function(s){return left(s)<0}).length;
   var h='<div class="g"><div class="card"><span class="mu">Revenu récurrent / mois</span><div class="big">'+usd(mrr)+'</div></div><div class="card"><span class="mu">Encaissé ce mois</span><div class="big">'+usd(enc)+'</div></div>'+
   '<div class="card"><span class="mu">Marchands actifs</span><div class="big">'+act.length+'<span class="mu"> / '+S.subs.length+'</span></div></div><div class="card"><span class="mu">En retard</span><div class="big '+(late?'rd':'')+'">'+late+'</div></div></div>'+
-  '<div class="acts" style="margin:0 0 10px"><button class="btn" onclick="addS()">+ Marchand</button><button class="btn s" onclick="bk()">Sauvegarde</button></div>';
+  '<div class="acts" style="margin:0 0 10px"><button class="btn" onclick="addS()">+ Marchand</button></div>';
   if(!S.subs.length)h+='<div class="card mu">Ajoutez votre premier marchand. Le 1er mois est gratuit : l’échéance est fixée à 30 jours après le début.</div>';
   S.subs.slice().sort(function(a,b){return status(a).k-status(b).k||left(a)-left(b)}).forEach(function(s){
     var st=status(s),msg='Bonjour '+s.n+', votre abonnement LINEKO ('+s.price+' $/mois) arrive à échéance le '+fd(s.until)+'. Merci de payer par Mobile Money et de m’envoyer la capture. Merci 🙏';
@@ -112,7 +114,7 @@ function render(){
     (tel?'<a class="btn s" target="_blank" rel="noopener" href="https://wa.me/'+tel+'?text='+encodeURIComponent(msg)+'">Rappel WhatsApp</a>':'')+
     '<button class="btn s" style="flex:0 0 auto" onclick="editS('+s.id+')">⋯</button></div></div>';
   });
-  $('v').innerHTML=LBK.banner()+h;
+  $('v').innerHTML=h;var g=$('gb');if(g)g.classList.toggle('dot',LBK.due());
 }
 function addS(){
   sheet('Nouveau marchand',[{l:'Nom de la boutique',v:''},{l:'WhatsApp avec indicatif (ex. 243812345678)',t:'number',v:''},{l:'ID boutique (affiché dans l’app du marchand)',t:'number',v:''},{l:'Prix mensuel ($)',t:'number',v:5},{l:'Date de début',t:'date',v:today()},{l:'Jours gratuits',t:'number',v:7}],function(v){
@@ -155,6 +157,9 @@ function codeS(id){
   sheet('Code pour '+esc(s.n),[{l:'Valable jusqu’au '+fd(s.until),t:'area',v:c}],function(){},'Fermer');
   if(tel){var a=document.createElement('a');a.className='btn';a.style.cssText='display:block;margin-top:8px';a.target='_blank';a.rel='noopener';a.href='https://wa.me/'+tel+'?text='+encodeURIComponent(msg);a.textContent='Envoyer le code par WhatsApp';$('shc').appendChild(a)}
 }
+function shut(){$('sh').style.display='none'}
+$('sh').addEventListener('click',function(e){if(e.target===this)shut()});
+function params(){$('shc').innerHTML='<button class="x" onclick="shut()" aria-label="Fermer">✕</button><img src="logo.png" alt="LINEKO" style="height:30px;display:block;margin:0 0 4px"><h3 style="margin:6px 0 10px">Paramètres</h3><div class="mn"><button class="p" onclick="LBK.open()"><span>Sauvegarde et restauration<small>'+LBK.status()+'</small></span><b>›</b></button></div><p class="mu" style="text-align:center;margin-top:12px">LINEKO Suivi des abonnés · usage privé</p><div class="acts"><button class="btn s" onclick="shut()">Fermer</button></div>';$('sh').style.display='flex'}
 function bk(){
   sheet('Sauvegarde',[{l:'Copiez ce texte pour sauvegarder, ou collez-en un pour restaurer',t:'area',v:JSON.stringify(S)}],function(v){
     try{var n=JSON.parse(v[0]);if(n&&n.subs)S={subs:n.subs,pay:n.pay||[]}}catch(e){toast('Sauvegarde invalide');return false}
