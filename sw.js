@@ -1,4 +1,4 @@
-var V='lineko-v2';
+var V='lineko-v4';
 var A=['./','./backup.js','./index.html','./abonnes.html','./manifest.json','./manifest-abonnes.json','./logo.png','./icon-192.png','./icon-512.png','https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'];
 self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(V).then(function(c){return Promise.all(A.map(function(u){return c.add(u).catch(function(){})}))}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==V}).map(function(x){return caches.delete(x)}))}).then(function(){return self.clients.claim()}))});

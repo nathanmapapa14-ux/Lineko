@@ -36,6 +36,33 @@ input,select,textarea{width:100%;padding:12px;border:1px solid var(--bd);border-
 #sh{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;z-index:20}
 #sh>div{background:var(--cd);width:100%;border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));max-height:90%;overflow:auto}
 html:root:root:root{--bg:#070A12;--cd:#0E1633;--tx:#EEF1F8;--mu:#9AA6C4;--pr:#D49B27;--pt:#070A12;--bd:#25316A;--rd:#F08A7C;--am:#E8B84A;color-scheme:dark}header{background:linear-gradient(180deg,#102568,#070A12);border-bottom:1px solid #D49B2766}header img{height:24px;display:block}.mn{display:flex;flex-direction:column;gap:8px}.mn .p{display:flex;justify-content:space-between;align-items:center;width:100%;font-family:inherit}
+html{background:#070A12}
+body{background:radial-gradient(120% 55% at 50% -8%,#1a3a9a55,transparent 62%),#070A12;-webkit-tap-highlight-color:transparent;letter-spacing:.1px}
+header{position:sticky;top:0;z-index:5;padding:14px 18px;background:rgba(7,10,18,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,#D49B2788,transparent) 1}
+header img{height:22px}header small{font-size:12px;letter-spacing:.4px;color:#9AA6C4}
+main{padding:6px 14px 16px;scrollbar-width:none}main::-webkit-scrollbar{display:none}
+.card{background:linear-gradient(155deg,#121d46 0%,#0b1230 100%);border:1px solid rgba(212,155,57,.16);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 10px 28px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.04)}
+.big{font-size:32px;font-weight:800;letter-spacing:-.6px;background:linear-gradient(90deg,#F6D98C,#D49B27);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.mu{color:#9AA6C4;font-size:12.5px}.row{padding:9px 0}.row+.row{border-top:1px solid rgba(154,166,196,.14)}
+.btn{background:linear-gradient(135deg,#EDBE4D,#C48A1E);color:#070A12;border-radius:14px;padding:13px 16px;font-weight:700;box-shadow:0 8px 18px rgba(212,155,39,.22);transition:transform .12s,filter .12s}
+.btn:active{transform:scale(.97);filter:brightness(.95)}
+.btn.s{background:rgba(255,255,255,.06);color:#EEF1F8;border:1px solid rgba(255,255,255,.09);box-shadow:none}
+.btn.r{background:linear-gradient(135deg,#F09A8E,#D9695B);color:#1a0a08}
+.p{background:linear-gradient(155deg,#121d46,#0d1538);border:1px solid rgba(212,155,57,.14);border-radius:16px;padding:12px;transition:transform .12s,border-color .12s}
+.p:active{transform:scale(.97);border-color:#D49B27}
+nav{margin:4px 12px calc(10px + env(safe-area-inset-bottom,0px));padding:5px;gap:2px;border:1px solid rgba(212,155,57,.2);border-radius:24px;background:rgba(14,22,51,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+nav button{border-radius:18px;padding:10px 2px;font-size:12px;transition:background .15s}
+nav button.on{background:rgba(212,155,57,.17);color:#F3C95F;font-weight:700}
+input,select,textarea{background:rgba(255,255,255,.04);border:1px solid #25316A;border-radius:14px;padding:13px 14px;outline:0;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:#D49B27;box-shadow:0 0 0 3px rgba(212,155,39,.18)}
+.q button{border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(212,155,57,.3)}
+#sh{background:rgba(3,5,12,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#sh>div{background:linear-gradient(180deg,#121d46,#0a102b);border-radius:28px 28px 0 0;border-top:1px solid rgba(212,155,57,.3);box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+#sh>div::before{content:"";display:block;width:42px;height:4px;border-radius:4px;background:#2c3a78;margin:-4px auto 14px}
+#lc,#lk{background:radial-gradient(110% 60% at 50% 0%,#1a3a9a66,transparent 65%),#070A12}
+#tt{background:#0E1633;border:1px solid rgba(212,155,57,.4);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.ok{color:#63D6A0}.g{gap:10px}.g .card{padding:14px}
+header{gap:8px}header>span:first-child{display:flex;align-items:center;gap:8px;min-width:0}header>span:first-child small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}header>small{white-space:nowrap;flex:none}header>span:last-child{display:flex;gap:2px;flex:none}header button{padding:2px 4px}header img{height:20px}
 </style></head><body>
 <header><span style="display:flex;align-items:center;gap:8px"><img src="logo.png" alt="LINEKO"><small id="hn">Vendeur PRO</small></span><small id="dt" onclick="pickSeller()" style="cursor:pointer"></small><span><button onclick="params()" style="border:0;background:none;font-size:20px" aria-label="Paramètres">⚙️</button><button onclick="LBK.open()" style="border:0;background:none;font-size:20px" aria-label="Sauvegarde">💾</button></span></header>
 <main id="v"></main>
@@ -190,7 +217,7 @@ function vBilan(){
   var ca=sum(sl,function(s){return s.total});
   var low=S.products.filter(function(p){return p.qty<=3});var bs={};sl.forEach(function(s){var k=s.s||'—';bs[k]=(bs[k]||0)+s.total});
   var txt='LINEKO – Bilan du '+new Date().toLocaleDateString('fr-FR')+'\nVentes: '+fmt(ca)+' ('+sl.length+')\nEspèces: '+fmt(esp)+'\nMobile Money: '+fmt(mm)+'\nCrédit donné: '+fmt(cr);
-  return'<div class="card"><span class="mu">Ventes du jour</span><div class="big">'+fmt(ca)+'</div><div class="mu">'+sl.length+' vente(s)</div></div>'+
+  return'<div class="card"><span class="mu">Ventes du jour</span><div class="big">'+fmt(ca)+'</div><div class="mu">'+sl.length+' vente(s)</div><div class="acts"><button class="btn" onclick="hist(\'j\')">📊 Historique et graphiques</button></div></div>'+
   '<div class="card"><div class="row"><span>Espèces en caisse</span><b>'+fmt(esp)+'</b></div><div class="row"><span>Mobile Money</span><b>'+fmt(mm)+'</b></div><div class="row"><span>Crédit donné</span><b class="am">'+fmt(cr)+'</b></div></div>'+
   (Object.keys(bs).length>1?'<div class="card"><b>Par vendeur</b>'+Object.keys(bs).map(function(k){return'<div class="row"><span>'+esc(k)+'</span><b>'+fmt(bs[k])+'</b></div>'}).join('')+'</div>':'')+'<div class="card"><b>Dernières ventes</b> <span class="mu">(touchez pour le reçu)</span>'+(sl.slice(-5).reverse().map(function(s){return'<div class="row" onclick="receiptId('+s.id+')"><span>'+new Date(s.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · '+esc(s.m)+'</span><b>'+fmt(s.total)+'</b></div>'}).join('')||'<div class="mu">Aucune vente</div>')+'</div>'+
   (low.length?'<div class="card"><b class="rd">Stock bas</b>'+low.map(function(p){return'<div class="row"><span>'+esc(p.name)+'</span><b>'+p.qty+'</b></div>'}).join('')+'</div>':'')+
@@ -203,10 +230,43 @@ function params(){var e=licEnd();$('shc').innerHTML='<img src="logo.png" alt="LI
 +'<button class="p" onclick="shopName()"><span>Nom de la boutique<small>'+esc(S.shop||'Non défini')+'</small></span><b>›</b></button>'
 +'<button class="p" onclick="close();cfg()"><span>Devise et sécurité (PIN)<small>Devise '+S.cur+' · PIN d’ouverture et PIN patron</small></span><b>›</b></button>'
 +'<button class="p" onclick="close();codeSheet()"><span>Abonnement<small>Valide jusqu’au '+fdate(e)+' · ID '+S.id+'</small></span><b>›</b></button>'
++'<button class="p" onclick="hist(\'j\')"><span>Historique et graphiques<small>Ventes par jour, semaine, mois, année</small></span><b>›</b></button>'
 +'<button class="p" onclick="LBK.open()"><span>Sauvegarde et restauration<small>Fichier à envoyer sur WhatsApp</small></span><b>›</b></button>'
 +'<button class="p" onclick="close();journal()"><span>Journal d’activité<small>Historique des actions</small></span><b>›</b></button>'
 +'<a class="p" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/'+OP_WA+'?text='+encodeURIComponent('Bonjour LINEKO, j’ai besoin d’aide. ID boutique : '+S.id)+'"><span>Aide LINEKO sur WhatsApp<small>Support</small></span><b>›</b></a></div>'
 +'<p class="mu" style="text-align:center;margin-top:12px">LINEKO Vendeur · Relier les boutiques. Digitaliser le commerce.</p><div class="acts"><button class="btn s" onclick="close()">Fermer</button></div>';$('sh').style.display='flex'}
+var hp='j';
+function hist(p){
+ hp=p||hp;var sl=S.sales.filter(function(s){return !s.void&&s.d});
+ var T=new Date();T.setHours(0,0,0,0);
+ function ds(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+ function wk(s){var x=new Date(s+'T00:00:00');x.setDate(x.getDate()-(x.getDay()+6)%7);return ds(x)}
+ var MN=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'],B=[],i,x,k;
+ if(hp==='j')for(i=13;i>=0;i--){x=new Date(T);x.setDate(x.getDate()-i);B.push({k:ds(x),l:String(x.getDate()),f:fdate(ds(x))})}
+ if(hp==='s')for(i=7;i>=0;i--){x=new Date(T);x.setDate(x.getDate()-7*i);k=wk(ds(x));B.push({k:k,l:k.slice(8)+'/'+k.slice(5,7),f:'semaine du '+fdate(k)})}
+ if(hp==='m')for(i=11;i>=0;i--){x=new Date(T.getFullYear(),T.getMonth()-i,1);B.push({k:ds(x).slice(0,7),l:MN[x.getMonth()],f:MN[x.getMonth()]+' '+x.getFullYear()})}
+ if(hp==='y'){var y0=Math.max(T.getFullYear()-5,Math.min.apply(null,sl.map(function(s){return +s.d.slice(0,4)}).concat([T.getFullYear()])));for(var y=y0;y<=T.getFullYear();y++)B.push({k:String(y),l:String(y),f:String(y)})}
+ var kf=function(d){return hp==='j'?d:hp==='s'?wk(d):hp==='m'?d.slice(0,7):d.slice(0,4)},M={},pr={};
+ B.forEach(function(b){b.v=0;b.n=0;M[b.k]=b});var last=B[B.length-1];
+ sl.forEach(function(s){var b=M[kf(s.d)];if(b){b.v+=s.total;b.n++;if(b===last)(s.items||[]).forEach(function(it){pr[it.n]=(pr[it.n]||0)+it.q*it.p})}});
+ var mx=Math.max.apply(null,B.map(function(b){return b.v}).concat([1])),n=B.length,bw=340/n,sv='',best=B.reduce(function(a,b){return b.v>a.v?b:a},B[0]);
+ function sh(v){return v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?Math.round(v/1e3)+'k':String(Math.round(v))}
+ B.forEach(function(b,j){var h=Math.max(b.v?3:0,b.v/mx*110),xx=10+j*bw;sv+='<rect x="'+(xx+bw*.12)+'" y="'+(125-h)+'" width="'+bw*.76+'" height="'+h+'" rx="3" fill="'+(b===last?'#D49B27':'#25316A')+'"/><text x="'+(xx+bw/2)+'" y="145" font-size="'+(n>10?9:11)+'" fill="#9AA6C4" text-anchor="middle">'+b.l+'</text>';if(b.v&&(b===last||b===best))sv+='<text x="'+(xx+bw/2)+'" y="'+(120-h)+'" font-size="10" fill="#EEF1F8" text-anchor="middle">'+sh(b.v)+'</text>'});
+ var NM={j:['Aujourd’hui','hier','jour'],s:['Cette semaine','la semaine dernière','semaine'],m:['Ce mois','le mois dernier','mois'],y:['Cette année','l’année dernière','année']}[hp],pv=B[B.length-2]||{v:0},tot=B.reduce(function(a,b){return a+b.v},0),msg;
+ if(!sl.length)msg='Faites votre première vente : l’historique se remplit tout seul, jour après jour.';
+ else if(last.v>pv.v&&pv.v>0)msg='🎉 Bravo ! +'+Math.round((last.v-pv.v)/pv.v*100)+' % par rapport à '+NM[1]+'.';
+ else if(last.v>0&&pv.v===0)msg='👏 Bon départ ! Continuez sur cette lancée.';
+ else if(last.v<pv.v)msg='💪 Il vous manque '+fmt(pv.v-last.v)+' pour égaler '+NM[1]+'. Vous pouvez y arriver !';
+ else msg='Chaque vente compte : continuez !';
+ var tp=Object.keys(pr).sort(function(a,b){return pr[b]-pr[a]}).slice(0,3);
+ var tabs=[['j','Jours'],['s','Semaines'],['m','Mois'],['y','Années']].map(function(t){return'<button class="btn s" style="flex:1;padding:8px 2px'+(t[0]===hp?';background:#D49B27;color:#070A12':'')+'" onclick="hist(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');
+ var rows=B.slice().reverse().filter(function(b){return b.v>0}).slice(0,10).map(function(b){return'<div class="row"><span>'+b.f+' <span class="mu">('+b.n+')</span></span><b>'+fmt(b.v)+'</b></div>'}).join('');
+ $('shc').innerHTML='<div style="max-height:82vh;overflow:auto"><h3 style="margin:0 0 8px">📊 Historique des ventes</h3><div style="display:flex;gap:6px;margin-bottom:10px">'+tabs+'</div>'
+ +'<div class="card"><span class="mu">'+NM[0]+'</span><div class="big">'+fmt(last.v)+'</div><div class="mu">'+last.n+' vente(s) · total affiché : '+fmt(tot)+'</div><p style="margin:8px 0 0">'+msg+'</p></div>'
+ +'<div class="card"><svg viewBox="0 0 360 155" width="100%">'+sv+'</svg>'+(best.v?'<div class="mu">Meilleur '+NM[2]+' : <b>'+best.f+'</b> · '+fmt(best.v)+'</div>':'')+'</div>'
+ +(tp.length?'<div class="card"><b>Produits les plus vendus</b>'+tp.map(function(t){return'<div class="row"><span>'+esc(t)+'</span><b>'+fmt(pr[t])+'</b></div>'}).join('')+'</div>':'')
+ +(rows?'<div class="card"><b>Détail</b>'+rows+'</div>':'')+'<div class="acts"><button class="btn s" onclick="close()">Fermer</button></div></div>';$('sh').style.display='flex';
+}
 function cfg(){boss(cfg2)}
 function cfg2(){
   sheet('Réglages',[{l:'Devise affichée',t:'select',o:[['CDF','CDF (franc congolais)'],['USD','USD (dollar)']]},{l:'Sauvegarde (copiez ce texte ou collez-en un pour restaurer)',t:'area',v:JSON.stringify(S)},{l:'PIN d’ouverture (4 chiffres, vide = aucun)',t:'number',v:S.pin},{l:'PIN patron (4 chiffres) : protège annulations, prix, stock, réglages',t:'number',v:S.bpin||''}],function(v){

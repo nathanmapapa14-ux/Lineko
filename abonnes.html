@@ -29,6 +29,32 @@ input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:n
 #tt{position:fixed;left:12px;right:12px;bottom:30px;background:#222;color:#fff;padding:12px;border-radius:10px;z-index:60;display:none;text-align:center}
 #sh>div{background:var(--cd);width:100%;border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));max-height:90%;overflow:auto}
 html:root:root:root{--bg:#070A12;--cd:#0E1633;--tx:#EEF1F8;--mu:#9AA6C4;--pr:#D49B27;--pt:#070A12;--bd:#25316A;--rd:#F08A7C;--am:#E8B84A;color-scheme:dark}header{background:linear-gradient(180deg,#102568,#070A12);border-bottom:1px solid #D49B2766}header img{height:24px;display:block}.mn{display:flex;flex-direction:column;gap:8px}.mn .p{display:flex;justify-content:space-between;align-items:center;width:100%;font-family:inherit}
+html{background:#070A12}
+body{background:radial-gradient(120% 55% at 50% -8%,#1a3a9a55,transparent 62%),#070A12;-webkit-tap-highlight-color:transparent;letter-spacing:.1px}
+header{position:sticky;top:0;z-index:5;padding:14px 18px;background:rgba(7,10,18,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,#D49B2788,transparent) 1}
+header img{height:22px}header small{font-size:12px;letter-spacing:.4px;color:#9AA6C4}
+main{padding:6px 14px 16px;scrollbar-width:none}main::-webkit-scrollbar{display:none}
+.card{background:linear-gradient(155deg,#121d46 0%,#0b1230 100%);border:1px solid rgba(212,155,57,.16);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 10px 28px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.04)}
+.big{font-size:32px;font-weight:800;letter-spacing:-.6px;background:linear-gradient(90deg,#F6D98C,#D49B27);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.mu{color:#9AA6C4;font-size:12.5px}.row{padding:9px 0}.row+.row{border-top:1px solid rgba(154,166,196,.14)}
+.btn{background:linear-gradient(135deg,#EDBE4D,#C48A1E);color:#070A12;border-radius:14px;padding:13px 16px;font-weight:700;box-shadow:0 8px 18px rgba(212,155,39,.22);transition:transform .12s,filter .12s}
+.btn:active{transform:scale(.97);filter:brightness(.95)}
+.btn.s{background:rgba(255,255,255,.06);color:#EEF1F8;border:1px solid rgba(255,255,255,.09);box-shadow:none}
+.btn.r{background:linear-gradient(135deg,#F09A8E,#D9695B);color:#1a0a08}
+.p{background:linear-gradient(155deg,#121d46,#0d1538);border:1px solid rgba(212,155,57,.14);border-radius:16px;padding:12px;transition:transform .12s,border-color .12s}
+.p:active{transform:scale(.97);border-color:#D49B27}
+nav{margin:4px 12px calc(10px + env(safe-area-inset-bottom,0px));padding:5px;gap:2px;border:1px solid rgba(212,155,57,.2);border-radius:24px;background:rgba(14,22,51,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+nav button{border-radius:18px;padding:10px 2px;font-size:12px;transition:background .15s}
+nav button.on{background:rgba(212,155,57,.17);color:#F3C95F;font-weight:700}
+input,select,textarea{background:rgba(255,255,255,.04);border:1px solid #25316A;border-radius:14px;padding:13px 14px;outline:0;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:#D49B27;box-shadow:0 0 0 3px rgba(212,155,39,.18)}
+.q button{border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(212,155,57,.3)}
+#sh{background:rgba(3,5,12,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#sh>div{background:linear-gradient(180deg,#121d46,#0a102b);border-radius:28px 28px 0 0;border-top:1px solid rgba(212,155,57,.3);box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+#sh>div::before{content:"";display:block;width:42px;height:4px;border-radius:4px;background:#2c3a78;margin:-4px auto 14px}
+#lc,#lk{background:radial-gradient(110% 60% at 50% 0%,#1a3a9a66,transparent 65%),#070A12}
+#tt{background:#0E1633;border:1px solid rgba(212,155,57,.4);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.ok{color:#63D6A0}.g{gap:10px}.g .card{padding:14px}
 </style></head><body>
 <header style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;align-items:center;gap:8px"><img src="logo.png" alt="LINEKO"><small>Suivi des abonnés</small></span><button onclick="LBK.open()" style="border:0;background:none;font-size:20px" aria-label="Sauvegarde">💾</button></header>
 <main id="v"></main>
